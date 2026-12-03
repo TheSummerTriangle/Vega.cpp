@@ -1,0 +1,61 @@
+[
+  {
+    "record": "engine/evidence/save-comparison.json",
+    "sha256": "82b410fb7642aa316d1141d8f67a6e579b48b2aa03540a507a14fcd3e665caa4",
+    "exported_as": "save-comparison.json",
+    "extraction": "complete numeric result; no infrastructure fields"
+  },
+  {
+    "record": "engine/evidence/correctness.json",
+    "sha256": "b49183ba72bdc128d8cf313def2363491d77a0bf69a160316d3cfc2c780e5129",
+    "exported_as": "reuse-correctness.json",
+    "extraction": "complete numeric result; no infrastructure fields"
+  },
+  {
+    "record": "experiments/experiment-011/evidence/retry-1/performance.json",
+    "sha256": "7cc08b9a8ebef7af337f40a2123904d911a2996c5a380f89044fcbe24aead3c0",
+    "exported_as": "staging-performance.json",
+    "extraction": "complete numeric result; no infrastructure fields"
+  },
+  {
+    "record": "phase12d/PERFORMANCE-RESULTS.json",
+    "sha256": "9a05136547c9dfaec6de5a0dbc9deddd24d835864a796e960d2aaa16d2dc2d87",
+    "exported_as": "rc1-request-controls.json",
+    "extraction": "request-controls-v2 only"
+  },
+  {
+    "record": "phase12d/evidence/request-controls-v2/requests.json",
+    "sha256": "25dce4ef0c1bb2f5f94f526d43c5611a7b44a8e14e52f11984cdbcd6b6702800",
+    "extraction": "deduplicated synthetic input tokens, expected output tokens and wall observations"
+  },
+  {
+    "record": "engine/evidence/component-tests.txt",
+    "sha256": "102f32dc8c501ef1c0df47c778490bb55b905f3abc90110bde3175a28d09f139",
+    "extraction": "not exported; scoped findings described in release documentation"
+  },
+  {
+    "record": "engine/evidence/profile-safety.json",
+    "sha256": "bab073a09c0cabc851f70a7aa171c8a927d599b3c3720a5adefb8c8a425022d8",
+    "extraction": "not exported; scoped findings described in release documentation"
+  },
+  {
+    "record": "experiments/experiment-012/RECEIPT.md",
+    "sha256": "e7a0ff7f61bf9d0d218ad3fe577f3578dcd120b931d29a6dfa85280a256be615",
+    "extraction": "not exported; scoped findings described in release documentation"
+  },
+  {
+    "record": "experiments/experiment-013/RECEIPT.md",
+    "sha256": "0a80decfbfb179b4c583525f82d66bf726db71289d70a4eec4e4633063bc3dcc",
+    "extraction": "not exported; scoped findings described in release documentation"
+  },
+  {
+    "record": "phase12d/REPORT.md",
+    "sha256": "49b59731f49ce9ead4c53c90fc9e772b41f12ed6629ef1068200e4f7580746ef",
+    "extraction": "not exported; scoped findings described in release documentation"
+  },
+  {
+    "record": "phase14b/infrastructure/READINESS.md",
+    "sha256": "ebcf8dcd9415cfd7f0f7a7ddc4476eadb93b9f2157f466a4bfd84e6bb9b909c3",
+    "extraction": "not exported; scoped findings described in release documentation"
+  }
+]

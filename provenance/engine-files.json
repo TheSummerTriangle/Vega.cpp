@@ -1,0 +1,46 @@
+{
+  "ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp": {
+    "upstream_blob": "778d012bcb7ef28a33d7e02d1cfe4802128af37c",
+    "maintained_blob": "a1d159e8a002c72ec048de5cfaab5641081f26fe"
+  },
+  "ggml/src/ggml-vulkan/ggml-vulkan-common.h": {
+    "upstream_blob": "ea3b3b4b87722e9d925464eb3286b4b4e7094ba5",
+    "maintained_blob": "9d9b180c07c105e726fc3017a38416acf3211bf8"
+  },
+  "ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h": {
+    "upstream_blob": "026ad8935e34e2b402f11c63f317d8f2cb899baa",
+    "maintained_blob": "3d0d3eaaf9623a2511e649fa042911efba7c4e63"
+  },
+  "ggml/src/ggml-vulkan/ggml-vulkan-types.h": {
+    "upstream_blob": "b71e73dd0d9e20dc7f324b6e5137b45e9d18387a",
+    "maintained_blob": "2b5609993c78ffbaae9a1eb0131222feea478cc3"
+  },
+  "ggml/src/ggml-vulkan/ggml-vulkan.cpp": {
+    "upstream_blob": "f28690f6821598f97921b7e0098caa800bccfd3e",
+    "maintained_blob": "92e090ece81ff5571a8064f051172ed4940d8196"
+  },
+  "ggml/src/ggml-vulkan/vulkan-shaders/pool1d.comp": {
+    "upstream_blob": "bb87631ce3639369c3d01899118375f81ea4de26",
+    "maintained_blob": "f997368b00227b8b074f2c346222b8ea1cd362d8"
+  },
+  "ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp": {
+    "upstream_blob": "fb99f8f48729d09b398fa440ba0ad117ad6f408c",
+    "maintained_blob": "a1c8c954b9e60adf61ddeb3562bcc3ab9bc92a24"
+  },
+  "tests/test-backend-ops.cpp": {
+    "upstream_blob": "922d27cd040d31e21adecdd48f1c1e2bd6550025",
+    "maintained_blob": "f88365db467c0f9264ce6b6427f5f4d02b62db66"
+  },
+  "tests/test-server-component.cpp": {
+    "upstream_blob": "39996fd8065d1df40a919a4da506ea7511a4f282",
+    "maintained_blob": "97cb57057287e258907eb592b951b39b549628b9"
+  },
+  "tools/server/server-slot-sched.cpp": {
+    "upstream_blob": "526a144c31a46e6e8470cfae2c0e75f892664df8",
+    "maintained_blob": "d99858f09104bff3d241d01f75c436c01f7bfe45"
+  },
+  "tools/server/server-slot-sched.h": {
+    "upstream_blob": "f1be0fe2f54b7c4b2745a7171e48679e4b11cb51",
+    "maintained_blob": "88889afeed45146721d941a63e1797416fa2e7f0"
+  }
+}

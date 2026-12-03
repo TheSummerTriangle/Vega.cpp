@@ -1,0 +1,82 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp b/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
+index 778d012bc..a1d159e8a 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
+@@ -831,7 +831,26 @@ void ggml_vk_buffer_memset(vk_buffer& dst, size_t offset, uint32_t c, size_t siz
+     ggml_vk_submit_sync(dst->device, subctx);
+ }
+ 
++// Keep synchronous KV transfers bounded on Vega Frontier Edition.
++static size_t ggml_vk_staging_limit(const vk_device & device) {
++    if (device->vendor_id == VK_VENDOR_ID_AMD && device->properties.deviceID == 0x6863) {
++        return 32 * 1024 * 1024;
++    }
++    return SIZE_MAX;
++}
++
++static void ggml_vk_buffer_region_add(std::vector<vk_buffer_region> & regions, const vk_buffer_region & r) {
++    GGML_ASSERT(r.offset <= r.buf->size && r.size <= r.buf->size - r.offset);
++    const size_t limit = ggml_vk_staging_limit(r.buf->device);
++    for (size_t offset = 0; offset < r.size;) {
++        const size_t size = std::min(r.size - offset, limit);
++        regions.push_back({ r.buf, r.offset + offset, (uint8_t *) r.host + offset, size });
++        offset += size;
++    }
++}
++
+ static size_t ggml_vk_staging_size_n(const vk_device & device, const std::vector<vk_buffer_region> & regions) {
++    const size_t limit = std::min((size_t) device->suballocation_block_size, ggml_vk_staging_limit(device));
+     size_t total = 0;
+     size_t max   = 0;
+     for (const auto & r : regions) {
+@@ -841,10 +860,10 @@ static size_t ggml_vk_staging_size_n(const vk_device & device, const std::vector
+         if (pinned != nullptr) {
+             continue;
+         }
+-        total += r.size;
++        total += std::min(r.size, limit - total);
+         max = std::max(max, r.size);
+     }
+-    return std::max(max, std::min(total, (size_t) device->suballocation_block_size));
++    return std::max(max, total);
+ }
+ 
+ // returns number of regions recorded, stops when staging is full
+@@ -865,7 +884,8 @@ size_t ggml_vk_buffer_write_n_async(vk_context& subctx, const vk_buffer_region *
+             continue;
+         }
+ 
+-        if (staging == nullptr || *staging_offset + r.size > (*staging)->size) {
++        if (staging == nullptr || *staging == nullptr ||
++            *staging_offset > (*staging)->size || r.size > (*staging)->size - *staging_offset) {
+             break;
+         }
+ 
+@@ -894,7 +914,8 @@ size_t ggml_vk_buffer_read_n_async(vk_context& subctx, const vk_buffer_region *
+             continue;
+         }
+ 
+-        if (staging == nullptr || *staging_offset + r.size > (*staging)->size) {
++        if (staging == nullptr || *staging == nullptr ||
++            *staging_offset > (*staging)->size || r.size > (*staging)->size - *staging_offset) {
+             break;
+         }
+ 
+@@ -931,7 +952,7 @@ void ggml_vk_buffer_write_n(const vk_buffer_region * regions, size_t n) {
+             continue;
+         }
+         GGML_ASSERT(pending.empty() || r.buf->device == pending[0].buf->device);
+-        pending.push_back(r);
++        ggml_vk_buffer_region_add(pending, r);
+     }
+ 
+     if (pending.empty()) {
+@@ -970,7 +991,7 @@ void ggml_vk_buffer_read_n(const vk_buffer_region * regions, size_t n) {
+             GGML_ASSERT(r.buf->memory_property_flags & vk::MemoryPropertyFlagBits::eHostCoherent);
+             direct.push_back(r);
+         } else {
+-            pending.push_back(r);
++            ggml_vk_buffer_region_add(pending, r);
+         }
+     }
+ 

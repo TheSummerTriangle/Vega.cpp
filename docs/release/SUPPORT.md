@@ -1,0 +1,14 @@
+# Support and known limitations
+
+The supported target is AMD Vega Frontier Edition, PCI device 0x6863, gfx900/GCN, 16 GiB HBM2, using Vulkan on Linux x86_64. Selected independent qualification was retained for three physical Frontier Edition cards, with scoped power/context acceptance. This is bounded evidence, not an endurance or fleet reliability certification. Performance tables retain the original per-window conditions; later operational power/profile changes are not retroactive benchmark conditions.
+
+Other gfx900 cards, other AMD generations, Windows inference, NVIDIA and multi-GPU aggregation are unqualified by this release. Upstream fallback behavior is preserved. Three independent 16 GiB cards do not constitute one 48 GiB device. Discover PCI, Vulkan and labelled temperature sensors on each host.
+
+- Staging bounds apply to synchronous batched transfers on device 0x6863; they are not a bound on every host allocation or all Vulkan staging paths. The unrelated external 256 MiB process GTT guard is not implemented by this source release.
+- Reuse retains at most one successfully consumed main/draft state with exactly matching sizes; it counts toward the configured host cache limit, discards mismatches and releases spare storage first on budget shrink. A zero cache budget disables this retention. It is not an unbounded pool or a multi-tenant isolation mechanism.
+- The fresh prompt grid stops at 32768 tokens with explicit output reserve. Full 32K input plus a long answer is not qualified. Model context behavior, KV precision, microbatch and compacted caches affect outputs. Exact same-schedule upstream comparisons do not imply universal bitwise equivalence across schedules.
+- F16 KV uses more VRAM; historical driver power samples exceeded the programmed cap. Telemetry cannot certify physical board watts or enforcement intervals. No clock, voltage, power or thermal controller changes ship here.
+- MTP/speculative decoding and task-specific ngram copy/edit remain off by default. High draft acceptance alone did not establish an ordinary coding speedup. Q6 novel-code ngram results included a regression.
+- Known model-generated code, Godot/parser and Granite coding-contract failures remain. Later scored fixtures retained 12/14 outcomes; a successful engine load does not certify generated programs. Use independent tests.
+- Warm buffer-reuse gains do not apply to a cold save, arbitrary models, ordinary decode TPS or all requests. Host caching can cause substantial RAM/swap use. Aged hardware, driver versions and cooling vary.
+- No bundled models, binary ABI guarantee, production service manager, safety daemon, UI build or private control-plane integration is provided. Build and qualify actual bytes for the target. Licenses of separately obtained model weights remain the user's responsibility.

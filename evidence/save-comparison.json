@@ -1,0 +1,264 @@
+{
+  "before": {
+    "long": {
+      "cold": {
+        "bytes": 483790712,
+        "size_us": 1107,
+        "alloc_us": 45,
+        "export_us": 391626,
+        "alloc_faults": 1,
+        "export_faults": 118112,
+        "host": {
+          "metadata_us": 1,
+          "readback_us": 389920,
+          "regions": 56,
+          "fence_us": 76495,
+          "copy_us": 312886,
+          "copy_faults": 117965
+        }
+      },
+      "warm": [
+        {
+          "bytes": 483790712,
+          "size_us": 1151,
+          "alloc_us": 69,
+          "export_us": 428586,
+          "alloc_faults": 1,
+          "export_faults": 118112,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 426665,
+            "regions": 56,
+            "fence_us": 78276,
+            "copy_us": 347809,
+            "copy_faults": 117965
+          }
+        },
+        {
+          "bytes": 483790712,
+          "size_us": 1058,
+          "alloc_us": 45,
+          "export_us": 411616,
+          "alloc_faults": 1,
+          "export_faults": 118112,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 409892,
+            "regions": 56,
+            "fence_us": 77428,
+            "copy_us": 331944,
+            "copy_faults": 117965
+          }
+        },
+        {
+          "bytes": 483790712,
+          "size_us": 1084,
+          "alloc_us": 45,
+          "export_us": 396418,
+          "alloc_faults": 1,
+          "export_faults": 118112,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 394722,
+            "regions": 56,
+            "fence_us": 76309,
+            "copy_us": 317840,
+            "copy_faults": 117965
+          }
+        }
+      ],
+      "mean_warm_save_ms": 413.3573333333333,
+      "mean_warm_faults": 118112,
+      "mean_warm_copy_ms": 332.531,
+      "mean_warm_fence_ms": 77.33766666666666
+    },
+    "short": {
+      "cold": {
+        "bytes": 167101656,
+        "size_us": 398,
+        "alloc_us": 26,
+        "export_us": 136147,
+        "alloc_faults": 1,
+        "export_faults": 40796,
+        "host": {
+          "metadata_us": 2,
+          "readback_us": 135390,
+          "regions": 98,
+          "fence_us": 26817,
+          "copy_us": 108322,
+          "copy_faults": 40713
+        }
+      },
+      "warm": [
+        {
+          "bytes": 167101656,
+          "size_us": 413,
+          "alloc_us": 27,
+          "export_us": 137411,
+          "alloc_faults": 1,
+          "export_faults": 40796,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 136715,
+            "regions": 98,
+            "fence_us": 26749,
+            "copy_us": 109741,
+            "copy_faults": 40713
+          }
+        },
+        {
+          "bytes": 167101656,
+          "size_us": 448,
+          "alloc_us": 28,
+          "export_us": 136887,
+          "alloc_faults": 1,
+          "export_faults": 40796,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 136171,
+            "regions": 98,
+            "fence_us": 27137,
+            "copy_us": 108759,
+            "copy_faults": 40713
+          }
+        }
+      ],
+      "mean_warm_save_ms": 137.607,
+      "mean_warm_faults": 40796,
+      "mean_warm_copy_ms": 109.25,
+      "mean_warm_fence_ms": 26.942999999999998
+    }
+  },
+  "after": {
+    "long": {
+      "cold": {
+        "bytes": 483790712,
+        "size_us": 1142,
+        "alloc_us": 47,
+        "export_us": 400617,
+        "alloc_faults": 1,
+        "export_faults": 118112,
+        "host": {
+          "metadata_us": 1,
+          "readback_us": 398784,
+          "regions": 56,
+          "fence_us": 78721,
+          "copy_us": 319485,
+          "copy_faults": 117965
+        }
+      },
+      "warm": [
+        {
+          "bytes": 483790712,
+          "size_us": 1132,
+          "alloc_us": 53,
+          "export_us": 150736,
+          "alloc_faults": 0,
+          "export_faults": 0,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 149333,
+            "regions": 56,
+            "fence_us": 77965,
+            "copy_us": 70771,
+            "copy_faults": 0
+          }
+        },
+        {
+          "bytes": 483790712,
+          "size_us": 1466,
+          "alloc_us": 24,
+          "export_us": 149016,
+          "alloc_faults": 0,
+          "export_faults": 0,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 147139,
+            "regions": 56,
+            "fence_us": 76957,
+            "copy_us": 69488,
+            "copy_faults": 0
+          }
+        },
+        {
+          "bytes": 483790712,
+          "size_us": 1464,
+          "alloc_us": 25,
+          "export_us": 145931,
+          "alloc_faults": 0,
+          "export_faults": 0,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 143997,
+            "regions": 56,
+            "fence_us": 76259,
+            "copy_us": 67122,
+            "copy_faults": 0
+          }
+        }
+      ],
+      "mean_warm_save_ms": 149.94899999999998,
+      "mean_warm_faults": 0,
+      "mean_warm_copy_ms": 69.127,
+      "mean_warm_fence_ms": 77.06033333333333
+    },
+    "short": {
+      "cold": {
+        "bytes": 167101656,
+        "size_us": 372,
+        "alloc_us": 30,
+        "export_us": 138991,
+        "alloc_faults": 1,
+        "export_faults": 40796,
+        "host": {
+          "metadata_us": 3,
+          "readback_us": 138231,
+          "regions": 98,
+          "fence_us": 27163,
+          "copy_us": 110829,
+          "copy_faults": 40713
+        }
+      },
+      "warm": [
+        {
+          "bytes": 167101656,
+          "size_us": 435,
+          "alloc_us": 26,
+          "export_us": 51505,
+          "alloc_faults": 0,
+          "export_faults": 0,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 50987,
+            "regions": 98,
+            "fence_us": 27040,
+            "copy_us": 23706,
+            "copy_faults": 0
+          }
+        },
+        {
+          "bytes": 167101656,
+          "size_us": 380,
+          "alloc_us": 11,
+          "export_us": 51283,
+          "alloc_faults": 0,
+          "export_faults": 0,
+          "host": {
+            "metadata_us": 1,
+            "readback_us": 50780,
+            "regions": 98,
+            "fence_us": 26443,
+            "copy_us": 24061,
+            "copy_faults": 0
+          }
+        }
+      ],
+      "mean_warm_save_ms": 51.82,
+      "mean_warm_faults": 0,
+      "mean_warm_copy_ms": 23.883499999999998,
+      "mean_warm_fence_ms": 26.741500000000002
+    }
+  },
+  "long_save_change_percent": -63.724122470308174,
+  "short_save_change_percent": -62.342032018719976
+}

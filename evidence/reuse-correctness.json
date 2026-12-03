@@ -1,0 +1,93 @@
+{
+  "requests": [
+    {
+      "rep": 0,
+      "direction": "long",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 3,
+      "before_prompt_n": 30646,
+      "after_prompt_n": 30646,
+      "before_wall_ms": 52179.23324901494,
+      "after_wall_ms": 52144.60399400559
+    },
+    {
+      "rep": 0,
+      "direction": "short",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 16,
+      "before_prompt_n": 8561,
+      "after_prompt_n": 8561,
+      "before_wall_ms": 11261.852024006657,
+      "after_wall_ms": 11215.627998986747
+    },
+    {
+      "rep": 1,
+      "direction": "long",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 3,
+      "before_prompt_n": 5,
+      "after_prompt_n": 5,
+      "before_wall_ms": 560.828184010461,
+      "after_wall_ms": 529.5757800049614
+    },
+    {
+      "rep": 1,
+      "direction": "short",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 16,
+      "before_prompt_n": 5,
+      "after_prompt_n": 5,
+      "before_wall_ms": 834.5909400086384,
+      "after_wall_ms": 547.3067009879742
+    },
+    {
+      "rep": 2,
+      "direction": "long",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 3,
+      "before_prompt_n": 5,
+      "after_prompt_n": 5,
+      "before_wall_ms": 492.83262601238675,
+      "after_wall_ms": 362.4852130014915
+    },
+    {
+      "rep": 2,
+      "direction": "short",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 16,
+      "before_prompt_n": 5,
+      "after_prompt_n": 5,
+      "before_wall_ms": 819.3484619841911,
+      "after_wall_ms": 552.3694709991105
+    },
+    {
+      "rep": 3,
+      "direction": "long",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 3,
+      "before_prompt_n": 5,
+      "after_prompt_n": 5,
+      "before_wall_ms": 491.0892900079489,
+      "after_wall_ms": 362.47791702044196
+    },
+    {
+      "rep": 3,
+      "direction": "short",
+      "exact_content": true,
+      "exact_tokens": true,
+      "predicted_tokens": 16,
+      "before_prompt_n": 5,
+      "after_prompt_n": 5,
+      "before_wall_ms": 811.0303149733227,
+      "after_wall_ms": 550.6425839848816
+    }
+  ],
+  "all_exact": true
+}

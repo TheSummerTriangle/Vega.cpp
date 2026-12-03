@@ -1,0 +1,140 @@
+diff --git a/tests/test-server-component.cpp b/tests/test-server-component.cpp
+index 39996fd80..97cb57057 100644
+--- a/tests/test-server-component.cpp
++++ b/tests/test-server-component.cpp
+@@ -937,6 +937,53 @@ static void test_pcm_f32_to_s16(testing & t) {
+     t.assert_true ("empty",          pcm_f32_to_s16(nullptr, 0).empty());
+ }
+ 
++static void test_prompt_cache_buffers(testing & t) {
++    const size_t kib = 1024;
++    auto prompt = [](llama_token token) {
++        server_prompt p;
++        p.tokens = server_tokens(llama_tokens{token}, false);
++        return p;
++    };
++    server_prompt_cache cache(1, 0);
++    cache.spare.main.resize(256*kib);
++    cache.spare.drft.resize(128*kib);
++    cache.spare.main.back() = 73;
++    auto * main_ptr = cache.spare.main.data();
++    auto * draft_ptr = cache.spare.drft.data();
++    t.assert_equal("reserved bytes counted", 384*kib, cache.size());
++    auto * entry = cache.alloc(prompt(1), 256*kib, 128*kib);
++    t.assert_true("matching main storage reused", entry && entry->data.main.data() == main_ptr);
++    t.assert_true("matching draft storage reused", entry && entry->data.drft.data() == draft_ptr);
++    t.assert_equal("resident page contents preserved", 73, (int) entry->data.main.back());
++    t.assert_equal("reuse does not double count", 384*kib, cache.size());
++    t.assert_equal("no remaining spare", (size_t) 0, cache.spare.size());
++
++    // A consumed state remains bounded storage, with no tokens/checkpoints attached.
++    cache.spare = std::move(entry->data);
++    cache.states.clear();
++    t.assert_equal("consumed bytes counted", 384*kib, cache.size());
++    t.assert_equal("consumed tokens absent", (size_t) 0, cache.n_tokens());
++    t.assert_true("over-limit entry refused", cache.alloc(prompt(2), 2*1024*kib, 0) == nullptr);
++    t.assert_equal("refusal preserves existing storage", 384*kib, cache.size());
++    entry = cache.alloc(prompt(2), 128*kib, 0);
++    t.assert_true("mismatched allocation succeeds", entry != nullptr);
++    t.assert_equal("mismatched spare released", 128*kib, cache.size());
++
++    cache.spare.main.resize(512*kib);
++    cache.limit_size = 512*kib;
++    cache.update();
++    t.assert_equal("shrunk limit discards spare first", (size_t) 0, cache.spare.size());
++    t.assert_equal("useful entry retained on shrink", (size_t) 1, cache.states.size());
++    t.assert_true("shrink respects byte limit", cache.size() <= cache.limit_size);
++
++    cache.limit_size = 1024*kib;
++    cache.spare.main.resize(512*kib);
++    entry = cache.alloc(prompt(3), 896*kib, 0);
++    t.assert_true("allocation after spare discard", entry != nullptr);
++    t.assert_equal("spare does not force useful-entry eviction", (size_t) 2, cache.states.size());
++    t.assert_equal("exact cache budget", 1024*kib, cache.size());
++}
++
+ int main(int argc, char ** argv) {
+     testing t;
+ 
+@@ -955,6 +1002,7 @@ int main(int argc, char ** argv) {
+     t.test("json_helpers",  test_json_helpers);
+     t.test("lora_helpers",  test_lora_helpers);
+     t.test("server_prompt_reuse", test_server_prompt_reuse);
++    t.test("prompt_cache_buffers", test_prompt_cache_buffers);
+     t.test("server_pipe",   test_server_pipe);
+     t.test("decision_escape", test_decision_escape);
+     t.test("rerank_template", test_rerank_template);
+diff --git a/tools/server/server-slot-sched.cpp b/tools/server/server-slot-sched.cpp
+index 526a144c3..d99858f09 100644
+--- a/tools/server/server-slot-sched.cpp
++++ b/tools/server/server-slot-sched.cpp
+@@ -62,7 +62,7 @@ server_prompt_reuse server_prompt::get_reuse(int32_t n_prefix, bool has_new_toke
+ //
+ 
+ size_t server_prompt_cache::size() const {
+-    size_t res = 0;
++    size_t res = spare.size();
+ 
+     for (const auto & state : states) {
+         res += state.size();
+@@ -107,6 +107,16 @@ server_prompt_cache_state * server_prompt_cache::alloc(const server_prompt & pro
+         return nullptr;
+     }
+ 
++    common_state_data state_data_tgt;
++    common_state_data state_data_dft;
++    if (spare.main.size() == state_size_tgt && spare.drft.size() == state_size_dft) {
++        state_data_tgt = std::move(spare.main);
++        state_data_dft = std::move(spare.drft);
++    }
++    // Release a mismatched buffer before making room. Moved buffers are covered
++    // by state_size_new below, including while the new entry is being allocated.
++    spare = {};
++
+     // remove any cached prompts that are fully contained in the current prompt
+     for (auto it = states.begin(); it != states.end();) {
+         const int len = it->prompt.tokens.get_common_prefix(prompt.tokens);
+@@ -130,9 +140,6 @@ server_prompt_cache_state * server_prompt_cache::alloc(const server_prompt & pro
+         }
+     }
+ 
+-    common_state_data state_data_tgt;
+-    common_state_data state_data_dft;
+-
+     // check if we can allocate enough memory for the new state
+     try {
+         state_data_tgt.resize(state_size_tgt);
+@@ -266,6 +273,8 @@ bool server_prompt_cache::load(server_prompt & prompt, const server_tokens & tok
+ 
+         prompt = std::move(it_best->prompt);
+ 
++        // Restoration has finished using these bytes; the next save overwrites them.
++        spare = std::move(it_best->data);
+         states.erase(it_best);
+ 
+         SRV_TRC("slot %d: prompt cache restore took %.2f ms\n", id_slot, (ggml_time_us() - t_start) / 1000.0);
+@@ -276,6 +285,10 @@ bool server_prompt_cache::load(server_prompt & prompt, const server_tokens & tok
+ 
+ void server_prompt_cache::update() {
+     if (limit_size > 0) {
++        // Discard reusable storage before evicting useful cached prompts.
++        if (size() > limit_size) {
++            spare = {};
++        }
+         while (!states.empty() && size() > limit_size) {
+             SRV_WRN(" - cache size limit reached, removing oldest entry (size = %.3f MiB)\n", states.front().size() / (1024.0 * 1024.0));
+ 
+diff --git a/tools/server/server-slot-sched.h b/tools/server/server-slot-sched.h
+index f1be0fe2f..88889afee 100644
+--- a/tools/server/server-slot-sched.h
++++ b/tools/server/server-slot-sched.h
+@@ -85,6 +85,9 @@ struct server_prompt_cache {
+ 
+     std::list<server_prompt_cache_state> states;
+ 
++    // One consumed host state, counted in size(); reuse only for an exact size match.
++    server_prompt_data spare;
++
+     // in bytes, 0 = no limit
+     size_t limit_size = 0;
+ 

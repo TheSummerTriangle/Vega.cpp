@@ -1,0 +1,69 @@
+{
+  "upstream_network_literals": [
+    {
+      "path": "docs/backend/snapdragon/linux.md",
+      "line_sha256": "fd7bc6b547d6b0e4dee0f41959f0cef1acaba7edaa06fbe8067dcb2e8923b600",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "docs/backend/snapdragon/linux.md",
+      "line_sha256": "e9daa895b0a1b7753c3f3ae8b56e30592f7bb1d0d6d71ed5d507e6c9a05aee34",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "tools/rpc/README.md",
+      "line_sha256": "7e34660d68a561bb3b1fd7a2c7c23046b9119f6b41513b6eceda3a5863546b74",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "tools/rpc/README.md",
+      "line_sha256": "582e4ab497cf43f6cbe0ad390eb1e59d0007f7797a5e7ad4c45abf1c8d1e25eb",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "tools/server/server-common.cpp",
+      "line_sha256": "a05e6fb067adca5d16a3a919027593b603ce53e8bf359062bfd40e040da37878",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "tools/server/server-common.cpp",
+      "line_sha256": "143116016c19ff0be76601df6d29e351f177ab6353335be4f84fdf5fcbc93bf9",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "tools/server/tests/unit/test_proxy.py",
+      "line_sha256": "a2e39a9bfb5cd0f505f42c0cba0ef8fa63847e48606c3a24ad0847e79cd88eab",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "tools/server/tests/unit/test_proxy.py",
+      "line_sha256": "13922ce5c1ac13997c3c35e9be5355c5ecebdb09195cf3fb4b81e41911bf7329",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "tools/server/tests/unit/test_proxy.py",
+      "line_sha256": "2f5dc7a0ea7794b1f1660fd8f330cca1215c9154e7eec51301738cdc48e5fff4",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "ui/apps/chat/src/lib/utils/url.ts",
+      "line_sha256": "28437c554b81e2d63c750ba2fba3fbe74a6a39a45a2106286b68d32c030d6e39",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "vendor/cpp-httplib/httplib.cpp",
+      "line_sha256": "546be8e628beff89c63a3b5ae27ea08715c8860b224522848b1604ad23bf24ef",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "vendor/cpp-httplib/httplib.h",
+      "line_sha256": "8458c488d657f4c4adf3913b0cf82c48200a3d520de0ce7072c1f524f8b4d561",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    },
+    {
+      "path": "vendor/miniaudio/miniaudio.h",
+      "line_sha256": "9b71d5e08b0b0f207d04953172dcc1a22e419612504b611e667e23c191500ec7",
+      "reason": "Unchanged upstream generic network example, classifier, test or version-comment literal; not project infrastructure"
+    }
+  ]
+}

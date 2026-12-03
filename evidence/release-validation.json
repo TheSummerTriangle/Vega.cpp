@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "scope": "Essential source-release validation; retained GPU qualification reused",
+  "numerical_engine": "ea0ea58593276284586a2350e8191f36b83ac242",
+  "isolated_build": "pass",
+  "build": {
+    "platform": "Ubuntu 26.04.1 Linux x86_64",
+    "compiler": "GNU 15.2.0",
+    "cmake": "4.2.3",
+    "generator": "Ninja",
+    "shaderc": "2026.1-1",
+    "jobs": 2,
+    "vulkan": true,
+    "dynamic_backends": true,
+    "native_cpu": false,
+    "all_cpu_variants": true,
+    "curl": false,
+    "ui_build_and_download": false,
+    "engine_and_release_build_inputs_matched": 14,
+    "model_tokenizer_fixtures_present": false,
+    "initial_attempt": "Ninja rejected transferred source timestamps newer than the builder clock; normalized isolated source mtimes and completed the build without system-clock changes"
+  },
+  "component_tests": {
+    "tests": 58,
+    "assertions": 275,
+    "failures": 0,
+    "exceptions": 0,
+    "skipped": 0
+  },
+  "cli_banner": "Vega.cpp 1.0.0 (qualified engine ea0ea5859)",
+  "inherited_library_version": "1.1.0-dev",
+  "offline_checks": [
+    "shell and Python syntax",
+    "complete SSE EOS token collection and missing-token rejection",
+    "fixed128 reply acceptance and fresh-population mismatch rejection",
+    "documented means and sample SD recomputed from exported observations",
+    "release documentation links",
+    "11 qualified engine Git blob identities",
+    "retained license/header inventory"
+  ],
+  "new_gpu_workloads": 0,
+  "production_changes": false,
+  "binaries_shipped": false,
+  "local_build_binary_sha256": {
+    "llama-server": "e14625a4d056621b4016a0bedf91717f4a1bd21209a71b110181f1e0ee4d17e4",
+    "libllama-common.so": "d06a5651552202e2bd289a047c963f51051f8def066cc5440516826d1a80d10e",
+    "libllama-server-impl.so": "e1d8821aaa3e2fb5776bb3b9959994bc53ec93d27a87004cd07210ebf219a961",
+    "libggml-vulkan.so": "ef5cf0d2a272e419b3094f27aba34c87787b60d5aa17df606aead54be6bfaed3",
+    "test-server-component": "6c09f737235f683a31590a40e3031eff4f31e17f65de9bf5d19200d1c89a8bde"
+  }
+}

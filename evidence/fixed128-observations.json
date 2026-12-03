@@ -1,0 +1,122 @@
+[
+  {
+    "profile": "r1-q8-before",
+    "populated": 8192,
+    "rep": 0,
+    "seconds": 12.33464685600029
+  },
+  {
+    "profile": "r1-q8-before",
+    "populated": 8192,
+    "rep": 1,
+    "seconds": 12.335127778999777
+  },
+  {
+    "profile": "r1-q8-before",
+    "populated": 32768,
+    "rep": 0,
+    "seconds": 62.77244428999984
+  },
+  {
+    "profile": "r1-q8-before",
+    "populated": 32768,
+    "rep": 1,
+    "seconds": 62.82371430400053
+  },
+  {
+    "profile": "v1",
+    "populated": 8192,
+    "rep": 0,
+    "seconds": 13.525941549999516
+  },
+  {
+    "profile": "v1",
+    "populated": 8192,
+    "rep": 1,
+    "seconds": 13.615250337000361
+  },
+  {
+    "profile": "v1",
+    "populated": 32768,
+    "rep": 0,
+    "seconds": 67.32206330999998
+  },
+  {
+    "profile": "v1",
+    "populated": 32768,
+    "rep": 1,
+    "seconds": 67.44204213400008
+  },
+  {
+    "profile": "upstream",
+    "populated": 8192,
+    "rep": 0,
+    "seconds": 13.565564993999942
+  },
+  {
+    "profile": "upstream",
+    "populated": 8192,
+    "rep": 1,
+    "seconds": 13.588596104000317
+  },
+  {
+    "profile": "upstream",
+    "populated": 32768,
+    "rep": 0,
+    "seconds": 64.91087393099951
+  },
+  {
+    "profile": "upstream",
+    "populated": 32768,
+    "rep": 1,
+    "seconds": 64.84091776700006
+  },
+  {
+    "profile": "r2-default",
+    "populated": 8192,
+    "rep": 0,
+    "seconds": 10.131370309999511
+  },
+  {
+    "profile": "r2-default",
+    "populated": 8192,
+    "rep": 1,
+    "seconds": 10.171460722999655
+  },
+  {
+    "profile": "r2-default",
+    "populated": 32768,
+    "rep": 0,
+    "seconds": 46.76158540100005
+  },
+  {
+    "profile": "r2-default",
+    "populated": 32768,
+    "rep": 1,
+    "seconds": 46.80281500299952
+  },
+  {
+    "profile": "r1-q8-after",
+    "populated": 8192,
+    "rep": 0,
+    "seconds": 12.371495698999752
+  },
+  {
+    "profile": "r1-q8-after",
+    "populated": 8192,
+    "rep": 1,
+    "seconds": 12.380011639999793
+  },
+  {
+    "profile": "r1-q8-after",
+    "populated": 32768,
+    "rep": 0,
+    "seconds": 62.7870705410005
+  },
+  {
+    "profile": "r1-q8-after",
+    "populated": 32768,
+    "rep": 1,
+    "seconds": 62.696505951999825
+  }
+]
