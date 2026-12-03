@@ -62,7 +62,7 @@ server_prompt_reuse server_prompt::get_reuse(int32_t n_prefix, bool has_new_toke
 //
 
 size_t server_prompt_cache::size() const {
-    size_t res = 0;
+    size_t res = spare.size();
 
     for (const auto & state : states) {
         res += state.size();
@@ -107,6 +107,16 @@ server_prompt_cache_state * server_prompt_cache::alloc(const server_prompt & pro
         return nullptr;
     }
 
+    common_state_data state_data_tgt;
+    common_state_data state_data_dft;
+    if (spare.main.size() == state_size_tgt && spare.drft.size() == state_size_dft) {
+        state_data_tgt = std::move(spare.main);
+        state_data_dft = std::move(spare.drft);
+    }
+    // Release a mismatched buffer before making room. Moved buffers are covered
+    // by state_size_new below, including while the new entry is being allocated.
+    spare = {};
+
     // remove any cached prompts that are fully contained in the current prompt
     for (auto it = states.begin(); it != states.end();) {
         const int len = it->prompt.tokens.get_common_prefix(prompt.tokens);
@@ -129,9 +139,6 @@ server_prompt_cache_state * server_prompt_cache::alloc(const server_prompt & pro
             states.pop_front();
         }
     }
-
-    common_state_data state_data_tgt;
-    common_state_data state_data_dft;
 
     // check if we can allocate enough memory for the new state
     try {
@@ -266,6 +273,8 @@ bool server_prompt_cache::load(server_prompt & prompt, const server_tokens & tok
 
         prompt = std::move(it_best->prompt);
 
+        // Restoration has finished using these bytes; the next save overwrites them.
+        spare = std::move(it_best->data);
         states.erase(it_best);
 
         SRV_TRC("slot %d: prompt cache restore took %.2f ms\n", id_slot, (ggml_time_us() - t_start) / 1000.0);
@@ -276,6 +285,10 @@ bool server_prompt_cache::load(server_prompt & prompt, const server_tokens & tok
 
 void server_prompt_cache::update() {
     if (limit_size > 0) {
+        // Discard reusable storage before evicting useful cached prompts.
+        if (size() > limit_size) {
+            spare = {};
+        }
         while (!states.empty() && size() > limit_size) {
             SRV_WRN(" - cache size limit reached, removing oldest entry (size = %.3f MiB)\n", states.front().size() / (1024.0 * 1024.0));
 

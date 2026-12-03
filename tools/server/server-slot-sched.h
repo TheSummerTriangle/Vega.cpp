@@ -85,6 +85,9 @@ struct server_prompt_cache {
 
     std::list<server_prompt_cache_state> states;
 
+    // One consumed host state, counted in size(); reuse only for an exact size match.
+    server_prompt_data spare;
+
     // in bytes, 0 = no limit
     size_t limit_size = 0;
 

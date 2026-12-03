@@ -937,6 +937,53 @@ static void test_pcm_f32_to_s16(testing & t) {
     t.assert_true ("empty",          pcm_f32_to_s16(nullptr, 0).empty());
 }
 
+static void test_prompt_cache_buffers(testing & t) {
+    const size_t kib = 1024;
+    auto prompt = [](llama_token token) {
+        server_prompt p;
+        p.tokens = server_tokens(llama_tokens{token}, false);
+        return p;
+    };
+    server_prompt_cache cache(1, 0);
+    cache.spare.main.resize(256*kib);
+    cache.spare.drft.resize(128*kib);
+    cache.spare.main.back() = 73;
+    auto * main_ptr = cache.spare.main.data();
+    auto * draft_ptr = cache.spare.drft.data();
+    t.assert_equal("reserved bytes counted", 384*kib, cache.size());
+    auto * entry = cache.alloc(prompt(1), 256*kib, 128*kib);
+    t.assert_true("matching main storage reused", entry && entry->data.main.data() == main_ptr);
+    t.assert_true("matching draft storage reused", entry && entry->data.drft.data() == draft_ptr);
+    t.assert_equal("resident page contents preserved", 73, (int) entry->data.main.back());
+    t.assert_equal("reuse does not double count", 384*kib, cache.size());
+    t.assert_equal("no remaining spare", (size_t) 0, cache.spare.size());
+
+    // A consumed state remains bounded storage, with no tokens/checkpoints attached.
+    cache.spare = std::move(entry->data);
+    cache.states.clear();
+    t.assert_equal("consumed bytes counted", 384*kib, cache.size());
+    t.assert_equal("consumed tokens absent", (size_t) 0, cache.n_tokens());
+    t.assert_true("over-limit entry refused", cache.alloc(prompt(2), 2*1024*kib, 0) == nullptr);
+    t.assert_equal("refusal preserves existing storage", 384*kib, cache.size());
+    entry = cache.alloc(prompt(2), 128*kib, 0);
+    t.assert_true("mismatched allocation succeeds", entry != nullptr);
+    t.assert_equal("mismatched spare released", 128*kib, cache.size());
+
+    cache.spare.main.resize(512*kib);
+    cache.limit_size = 512*kib;
+    cache.update();
+    t.assert_equal("shrunk limit discards spare first", (size_t) 0, cache.spare.size());
+    t.assert_equal("useful entry retained on shrink", (size_t) 1, cache.states.size());
+    t.assert_true("shrink respects byte limit", cache.size() <= cache.limit_size);
+
+    cache.limit_size = 1024*kib;
+    cache.spare.main.resize(512*kib);
+    entry = cache.alloc(prompt(3), 896*kib, 0);
+    t.assert_true("allocation after spare discard", entry != nullptr);
+    t.assert_equal("spare does not force useful-entry eviction", (size_t) 2, cache.states.size());
+    t.assert_equal("exact cache budget", 1024*kib, cache.size());
+}
+
 int main(int argc, char ** argv) {
     testing t;
 
@@ -955,6 +1002,7 @@ int main(int argc, char ** argv) {
     t.test("json_helpers",  test_json_helpers);
     t.test("lora_helpers",  test_lora_helpers);
     t.test("server_prompt_reuse", test_server_prompt_reuse);
+    t.test("prompt_cache_buffers", test_prompt_cache_buffers);
     t.test("server_pipe",   test_server_pipe);
     t.test("decision_escape", test_decision_escape);
     t.test("rerank_template", test_rerank_template);
