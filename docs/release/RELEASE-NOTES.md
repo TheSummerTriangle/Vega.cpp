@@ -1,6 +1,8 @@
 # Vega.cpp 1.0.0
 
-First stable source release candidate. Prepared locally, with annotated `v1.0.0` tag on `release/1.0`; no publication or production cutover is included. The numerical engine is maintained FE-R2 `ea0ea58593276284586a2350e8191f36b83ac242`; release changes add packaging, documentation and a CLI identity banner.
+First stable public source release, available at [Vega.cpp 1.0.0](https://github.com/TheSummerTriangle/Vega.cpp/releases/tag/v1.0.0), with the original annotated `v1.0.0` tag. No production cutover is included. The numerical engine is maintained FE-R2 `ea0ea58593276284586a2350e8191f36b83ac242`; release changes add packaging, documentation and a CLI identity banner.
+
+The tagged source and release assets retain their exact prepared bytes. Prepublication wording and `published: false` fields within those frozen artifacts describe the earlier local preparation. This branch's documentation records the subsequent public release; the tag, source package, qualification evidence and upstream notices remain unchanged.
 
 Included:
 
