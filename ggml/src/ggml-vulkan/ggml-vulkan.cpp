@@ -2974,6 +2974,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
                                    const std::string& name, size_t len, const void* data, uint32_t pc_size, uint32_t pc,
                                    uint32_t rsgs = 0) {
             auto tc = filter_tc(tc_base, key.type_a, key.mul_mat_id);
+            const char * q8_expert_tile = getenv("VEGA_Q8_EXPERT_BM128");
+            if (device->architecture == AMD_GCN && key.mul_mat_id && key.type_a == GGML_TYPE_Q8_0 &&
+                q8_expert_tile && std::string(q8_expert_tile) == "1" && tc.size() > 1) {
+                tc[1] = {{128, 128, 64, 32, 64, 64, 2, 4, 4, 1, 64}, {128, 64, 1}, 64};
+            }
             if (!tc.empty()) {
                 spec_fn_t qs = [&, type_a=key.type_a](const std::vector<uint32_t>& wt, bool a) { return ggml_vk_mul_mm_spec_quant(wt, a, (uint32_t)type_a); };
                 create_mm_pipelines(key, tc, name, len, data, pc_size, pc, qs, false, rsgs > 0, rsgs);
@@ -9236,6 +9241,13 @@ void ggml_vk_flash_attn(ggml_backend_vk_context * ctx, vk_context& subctx, const
     // Only use mask opt when the mask is fairly large. This hasn't been tuned extensively.
     bool use_mask_opt = mask && !use_sparse && nem1 >= 32 && nem0 * nem1 > 32768 && nem0 >= tuning_params.block_cols * 16
                         && (ctx->device->architecture != vk_device_architecture::AMD_GCN || HSK > 256 || HSV > 256);
+    // Experimental GCN FP16 mask classification; preserve the original fallback.
+    const char * fa_mask = getenv("VEGA_FA_MASK");
+    if (ctx->device->architecture == AMD_GCN && HSK == 128 && HSV == 128 &&
+        k_type_eff == GGML_TYPE_F16 && v_type_eff == GGML_TYPE_F16 && fa_mask && std::string(fa_mask) == "1") {
+        use_mask_opt = mask && !use_sparse && nem1 >= 32 && (uint64_t)nem0 * nem1 > 32768 &&
+                       nem0 >= tuning_params.block_cols * 16;
+    }
     vk_fa_pipeline_state fa_pipeline_state = get_fa_pipeline_state(ctx->device, tuning_params, HSK, HSV, aligned, f32acc,
                                                                    mask != nullptr, use_mask_opt, logit_softcap != 0, use_sparse, k_type_eff, v_type_eff);
 
