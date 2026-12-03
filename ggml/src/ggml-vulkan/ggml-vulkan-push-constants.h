@@ -727,6 +727,7 @@ struct vk_op_pool1d_push_constants {
     int32_t k0;
     int32_t s0;
     int32_t p0;
+    uint32_t amax_mode;
 };
 
 struct vk_op_pool2d_push_constants {

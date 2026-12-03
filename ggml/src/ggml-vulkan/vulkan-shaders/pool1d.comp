@@ -3,6 +3,11 @@
 #include "types.glsl"
 
 #extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_control_flow_attributes : enable
+#ifdef AMAX_WAVE64
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+#endif
 
 layout(push_constant) uniform parameter {
     uint IL;
@@ -13,9 +18,14 @@ layout(push_constant) uniform parameter {
     int k0;
     int s0;
     int p0;
+    uint amax_mode;
 } p;
 
+#ifdef AMAX_WAVE64
+#define BLOCK_SIZE 64
+#else
 #define BLOCK_SIZE 512
+#endif
 #define FLT_MAX 3.402823466e+38F
 #define OP_POOL_MAX 0u
 #define OP_POOL_AVG 1u
@@ -25,7 +35,77 @@ layout (local_size_x = BLOCK_SIZE, local_size_y = 1, local_size_z = 1) in;
 layout(binding = 0) readonly buffer X {A_TYPE data_a[];};
 layout(binding = 1) writeonly buffer D {D_TYPE data_d[];};
 
+float activation_scale(float peak) {
+    // Keep the F32 operation sequence from build_amax_src1_f16.
+    // The 1024 threshold leaves headroom for the sum of 32 FP16 values.
+    precise float e = peak * (1.0f / 1024.0f) + 0.0f;
+    e = log(e);
+    e = e * 1.4426950408889634f + 0.0f;
+    e = ceil(e);
+    e = clamp(e, 0.0f, 127.0f);
+    e = e * 0.6931471805599453f + 0.0f;
+    return exp(e);
+}
+
+#ifdef AMAX_WAVE64
 void main() {
+    const uint row = gl_WorkGroupID.x;
+    const uint lane = gl_SubgroupInvocationID;
+    float vmax = -FLT_MAX;
+    for (uint i = lane; i < p.IL; i += 64u) {
+        vmax = max(vmax, abs(float(data_a[row * p.IL + i])));
+    }
+
+    // Lane 0 observes the same ordered max tree as the shared-memory path.
+    [[unroll]] for (uint offset = 32u; offset > 0u; offset >>= 1u) {
+        vmax = max(vmax, subgroupShuffle(vmax, lane ^ offset));
+    }
+    if (lane == 0u) {
+        data_d[row] = D_TYPE(activation_scale(vmax));
+    }
+}
+#else
+// Batched whole-row max pooling: distribute one row over 64 lanes.
+shared float row_max[BLOCK_SIZE];
+
+void main() {
+    // The condition is uniform across the workgroup. Keep the generic
+    // path for average pooling, partial windows and larger output tensors.
+    if (p.op == OP_POOL_MAX && p.OL == 1u &&
+        p.IL >= 256u && p.k0 == int(p.IL) &&
+        p.s0 == int(p.IL) && p.p0 == 0 &&
+        p.pelements <= 32768u) {
+        const uint tid = gl_LocalInvocationID.x;
+        const uint row =
+            gl_WorkGroupID.x * (BLOCK_SIZE / 64u)
+            + tid / 64u;
+        const uint lane = tid % 64u;
+        float vmax = -FLT_MAX;
+
+        if (row < p.pelements) {
+            for (uint i = lane; i < p.IL; i += 64u) {
+                const float v = float(data_a[row * p.IL + i]);
+                vmax = max(vmax, p.amax_mode != 0u ? abs(v) : v);
+            }
+        }
+
+        row_max[tid] = vmax;
+        barrier();
+
+        for (uint offset = 32u; offset > 0u; offset >>= 1u) {
+            if (lane < offset) {
+                row_max[tid] = max(row_max[tid], row_max[tid + offset]);
+            }
+            barrier();
+        }
+
+        if (lane == 0u && row < p.pelements) {
+            const float peak = row_max[tid];
+            data_d[row] = D_TYPE(p.amax_mode != 0u ? activation_scale(peak) : peak);
+        }
+        return;
+    }
+
     const uint idx = gl_GlobalInvocationID.x;
     if (idx >= p.pelements) {
         return;
@@ -63,3 +143,4 @@ void main() {
 
     data_d[nc * p.OL + cur_ol] = res;
 }
+#endif

@@ -11491,6 +11491,36 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
         }
     }
 
+
+    // Vega.cpp wide-window pooling correctness.
+    for (int64_t width : {256, 895, 896, 897, 2048}) {
+        for (int64_t rows : {1, 7, 8, 9, 16}) {
+            test_cases.emplace_back(new test_pool1d(
+                GGML_OP_POOL_MAX, GGML_TYPE_F32,
+                {width, rows, 1, 1},
+                width, width, 0));
+        }
+    }
+
+
+    // Vega.cpp Revision B batched pooling.
+    for (int64_t width : {256, 896, 2048}) {
+        for (int64_t tokens : {2, 4, 32, 512}) {
+            test_cases.emplace_back(new test_pool1d(
+                GGML_OP_POOL_MAX, GGML_TYPE_F32,
+                {width, 8, tokens, 1},
+                width, width, 0));
+        }
+    }
+
+    // Parallel dispatch boundary and generic fallback.
+    for (int64_t rows : {32767, 32768, 32769}) {
+        test_cases.emplace_back(new test_pool1d(
+            GGML_OP_POOL_MAX, GGML_TYPE_F32,
+            {256, rows, 1, 1},
+            256, 256, 0));
+    }
+
 #if 0
     // >4GB im2col destination. Too slow to run by default.
     // Test cases taken from Wan2.1 T2V 1.3B.
@@ -13046,6 +13076,12 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
             }
         }
     }
+    // Q6_K decode and two-token verification with Mellum expert dimensions.
+    test_cases.emplace_back(new test_mul_mat_id_fusion(GGML_TYPE_Q6_K, GGML_TYPE_F32, 64, 8, false, 896, 1, 2304, 1, true));
+    test_cases.emplace_back(new test_mul_mat_id_fusion(GGML_TYPE_Q6_K, GGML_TYPE_F32, 64, 8, false, 896, 2, 2304, 1, true));
+    test_cases.emplace_back(new test_mul_mat_id_fusion(GGML_TYPE_Q6_K, GGML_TYPE_F32, 8, 2, false, 897, 1, 2304, 1, true));
+    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q6_K, GGML_TYPE_F16, 897, 1, 2304, {1, 1}, {1, 1}));
+
     // n_used == n_mats, so every expert can be skipped
     test_cases.emplace_back(new test_mul_mat_id(GGML_TYPE_F16, GGML_TYPE_F32, 4, 4, false, 512, 64, 256, 0, false, true));
     test_cases.emplace_back(new test_mul_mat_id(GGML_TYPE_F16, GGML_TYPE_F32, 1, 1, false, 8, 16, 1, 0, false, true));
